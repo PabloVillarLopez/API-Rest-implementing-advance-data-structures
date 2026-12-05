@@ -1,21 +1,34 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import List
 
 app = FastAPI()
 
 @app.get('/')
 def welcome():
-    return ""
+    return "Welcome to the advanced data structures API"
+
+class Product(BaseModel):
+    id: int
+    name: str
+    price: float
+    stock: int
+
+class Order(BaseModel):
+    id: int
+    customer_name: str
+    product_ids: List[int]
 
 @app.post('/new_product')
-def create_product():
+def create_product(product: Product):
     return ""
 
 @app.get('/product/{id}')
-def get_product_by_id(id: str):
+def get_product_by_id(id: int):
     return ""
 
 @app.post('/new_order')
-def create_order():
+def create_order(order: Order):
     return ""
 
 @app.get('/order/{id}')
@@ -23,11 +36,11 @@ def get_order_by_id(id: str):
     return ""
 
 @app.put('/order/{id}')
-def update_order(id: str):
+def update_order(id: int):
     return ""
 
 @app.delete('/order/{id}')
-def delete_order(id: str):
+def delete_order(id: int):
     return ""
 
 @app.get('/orders')
