@@ -33,11 +33,11 @@ def create_order(order: Order):
     return ""
 
 @app.get('/order/{id}')
-def get_order_by_id(id: str):
+def get_order_by_id(id: int):
     return ""
 
 @app.put('/order/{id}')
-def update_order(id: int):
+def update_order(id: int, updated_order: Order):
     return ""
 
 @app.delete('/order/{id}')
