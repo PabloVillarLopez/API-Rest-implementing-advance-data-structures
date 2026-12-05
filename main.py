@@ -5,6 +5,8 @@ import binary_search_tree as bst
 
 app = FastAPI()
 
+products_root = None
+
 @app.get('/')
 def welcome():
     return "Welcome to the advanced data structures API"
@@ -22,11 +24,17 @@ class Order(BaseModel):
 
 @app.post('/new_product')
 def create_product(product: Product):
-    return ""
+    global products_root
+    product_dict = product.model_dump()
+    products_root = bst.insert(products_root, product_dict)
+    return {"message": "Product created", "product": product_dict}
 
 @app.get('/product/{id}')
 def get_product_by_id(id: int):
-    return ""
+    product = bst.search(products_root, id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return {"message": "Product found", "Product": product}
 
 @app.post('/new_order')
 def create_order(order: Order):
