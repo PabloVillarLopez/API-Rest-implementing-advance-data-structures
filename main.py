@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List
 import binary_search_tree as bst
 from linked_list import OrderLinkedList
@@ -15,15 +15,15 @@ def welcome():
     return "Welcome to the advanced data structures API"
 
 class Product(BaseModel):
-    id: int
-    name: str
-    price: float
-    stock: int
+    id: int = Field(gt=0)
+    name: str = Field(min_length=1)
+    price: float = Field(gt=0)
+    stock: int = Field(ge=0)
 
 class Order(BaseModel):
-    id: int
-    customer_name: str
-    product_ids: List[int]
+    id: int = Field(gt=0)
+    customer_name: str = Field(min_length=1)
+    product_ids: List[int] = Field(min_length=1)
 
 @app.post('/new_product')
 def create_product(product: Product):
@@ -31,7 +31,7 @@ def create_product(product: Product):
     product_dict = product.model_dump()
     products_root = bst.insert(products_root, product_dict)
     storage.save_products(products_root)
-    return {"message": "Product created", "product": product_dict}
+    return {"message": "Product created", "Product": product_dict}
 
 @app.get('/product/{id}')
 def get_product_by_id(id: int):
@@ -83,7 +83,7 @@ def delete_order(id: int):
         raise HTTPException(status_code=404, detail="Order not found")
 
     storage.save_orders(orders_list)
-    return {"message": "Order deleted", "order_id": id}
+    return {"message": "Order deleted", "Order_id": id}
 
 @app.get('/orders')
 def show_all_orders():
