@@ -11,7 +11,7 @@ def save_products(root):
     products_list = []
     bst.pre_order(root, products_list)
     with open(PRODUCTS_FILE, "w", encoding="utf-8") as f:
-        json.dump(products_list, f)
+        json.dump(products_list, f, indent=4, ensure_ascii=False)
 
 def load_products():
     #Deserializa products.json y reconstruye el bst
@@ -28,7 +28,7 @@ def load_products():
 def save_orders(orders_list: OrderLinkedList):
     #Serializa la lista enlazada de pedidos a JSON
     with open(ORDERS_FILE, "w", encoding="utf-8") as f:
-        json.dump(orders_list.get_all(), f)
+        json.dump(orders_list.get_all(), f, indent=4, ensure_ascii=False)
 
 def load_orders():
     #Deserializa orders.json y reconstruye la lista enlazada

@@ -1,1 +1,14 @@
-[{"id": 1, "name": "Rat\u00f3n", "price": 25.5, "stock": 25}, {"id": 2, "name": "Tablet", "price": 250.5, "stock": 50}]
+[
+    {
+        "id": 1,
+        "name": "Ratón",
+        "price": 25.5,
+        "stock": 25
+    },
+    {
+        "id": 2,
+        "name": "Tablet",
+        "price": 250.5,
+        "stock": 50
+    }
+]
