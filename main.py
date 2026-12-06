@@ -7,8 +7,8 @@ import storage
 
 app = FastAPI()
 
-products_root = None
-orders_list = OrderLinkedList()
+products_root = storage.load_products()
+orders_list = storage.load_orders()
 
 @app.get('/')
 def welcome():
@@ -30,6 +30,7 @@ def create_product(product: Product):
     global products_root
     product_dict = product.model_dump()
     products_root = bst.insert(products_root, product_dict)
+    storage.save_products(products_root)
     return {"message": "Product created", "product": product_dict}
 
 @app.get('/product/{id}')
@@ -52,6 +53,7 @@ def create_order(order: Order):
 
     order_dict = order.model_dump()
     orders_list.append(order_dict)
+    storage.save_orders(orders_list)
     return {"message": "Order created", "Order": order_dict}
 
 @app.get('/order/{id}')
@@ -71,12 +73,16 @@ def update_order(id: int, updated_order: Order):
     updated_dict = updated_order.model_dump()
     if not orders_list.update(id, updated_dict):
         raise HTTPException(status_code=404, detail="Order not found")
+
+    storage.save_orders(orders_list)
     return {"message": "Order updated", "Order": updated_dict}
 
 @app.delete('/order/{id}')
 def delete_order(id: int):
     if not orders_list.delete(id):
         raise HTTPException(status_code=404, detail="Order not found")
+
+    storage.save_orders(orders_list)
     return {"message": "Order deleted", "order_id": id}
 
 @app.get('/orders')
