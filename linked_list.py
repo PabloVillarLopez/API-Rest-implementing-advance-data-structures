@@ -34,6 +34,7 @@ class OrderLinkedList:
         current = self.head
         while current is not None:
             if current.order["id"] == order_id:
+                updated_order["id"] = order_id
                 current.order = updated_order
                 return True
             current = current.next

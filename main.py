@@ -2,10 +2,12 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 import binary_search_tree as bst
+from linked_list import OrderLinkedList
 
 app = FastAPI()
 
 products_root = None
+orders_list = OrderLinkedList()
 
 @app.get('/')
 def welcome():
@@ -38,21 +40,45 @@ def get_product_by_id(id: int):
 
 @app.post('/new_order')
 def create_order(order: Order):
-    return ""
+    #Evitamos IDs de pedidos duplicados
+    if orders_list.search(order.id) is not None:
+        raise HTTPException(status_code=400, detail="Order ID already exists")
+
+    #Comprobamos que los productos del pedido existan en el bst
+    for product_id in order.product_ids:
+        if bst.search(products_root, product_id) is None:
+            raise HTTPException(status_code=400, detail=f"Product ID {product_id} doesn't exist")
+
+    order_dict = order.model_dump()
+    orders_list.append(order_dict)
+    return {"message": "Order created", "Order": order_dict}
 
 @app.get('/order/{id}')
 def get_order_by_id(id: int):
-    return ""
+    order = orders_list.search(id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"message": "Order found", "Order": order}
 
 @app.put('/order/{id}')
 def update_order(id: int, updated_order: Order):
-    return ""
+    #Primero comprobamos que los productos también existen en el bst
+    for product_id in updated_order.product_ids:
+        if bst.search(products_root, product_id) is None:
+            raise HTTPException(status_code=400, detail=f"Product ID {product_id} doesn't exist")
+
+    updated_dict = updated_order.model_dump()
+    if not orders_list.update(id, updated_dict):
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"message": "Order updated", "Order": updated_dict}
 
 @app.delete('/order/{id}')
 def delete_order(id: int):
-    return ""
+    if not orders_list.delete(id):
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"message": "Order deleted", "order_id": id}
 
 @app.get('/orders')
 def show_all_orders():
-    return ""
+    return {"Orders": orders_list.get_all()}
 
